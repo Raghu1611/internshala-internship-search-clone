@@ -1,5 +1,6 @@
 import { BadgeCheck, Bookmark, BriefcaseBusiness, ChevronRight, Clock3, IndianRupee, MapPin } from 'lucide-react';
 import React from 'react';
+import { MAX_SKILLS_SHOWN } from '../data/constants.js';
 
 export default function InternshipCard({ internship }) {
   return (
@@ -49,7 +50,7 @@ export default function InternshipCard({ internship }) {
           <p className="description">{internship.description}</p>
 
           <div className="skills-row">
-            {internship.skills.slice(0, 5).map((skill) => (
+            {internship.skills.slice(0, MAX_SKILLS_SHOWN).map((skill) => (
               <span key={skill}>{skill}</span>
             ))}
           </div>

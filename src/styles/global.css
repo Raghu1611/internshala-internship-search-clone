@@ -1,0 +1,161 @@
+/* ─── Design tokens & global resets ─────────────────────────────────────── */
+
+:root {
+  color-scheme: light;
+
+  /* Brand */
+  --brand: #00a5ec;
+  --brand-strong: #008bdc;
+
+  /* Neutrals */
+  --ink: #1f2933;
+  --muted: #5f6b7a;
+  --soft: #f7f8fa;
+  --line: #dfe5ec;
+  --card: #ffffff;
+
+  /* Semantic */
+  --success: #138a53;
+  --success-soft: #e9f8f0;
+  --warning: #8b5b00;
+  --warning-soft: #fff7df;
+
+  /* Elevation */
+  --shadow: 0 12px 30px rgba(31, 41, 51, 0.08);
+
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+  font-size: 16px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--soft);
+  color: var(--ink);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.app {
+  min-height: 100vh;
+}
+
+/* ─── Shared button variants ─────────────────────────────────────────────── */
+
+.primary-button,
+.ghost-button,
+.alert-button,
+.clear-button,
+.filter-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  padding: 0 15px;
+  font-weight: 700;
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.primary-button {
+  background: var(--brand);
+  color: #fff;
+}
+
+.primary-button:hover {
+  background: var(--brand-strong);
+}
+
+.ghost-button,
+.alert-button,
+.filter-toggle {
+  background: #fff;
+  border-color: var(--brand);
+  color: var(--brand-strong);
+}
+
+.compact {
+  min-height: 36px;
+}
+
+.icon-button,
+.bookmark-button {
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.icon-button:hover,
+.bookmark-button:hover {
+  background: #eef7fc;
+  color: var(--brand-strong);
+}
+
+.mobile-only {
+  display: none;
+}
+
+/* ─── Skeleton loader ────────────────────────────────────────────────────── */
+
+.skeleton-stack {
+  display: grid;
+  gap: 16px;
+}
+
+.skeleton-stack span {
+  min-height: 220px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #ffffff 0%, #edf2f6 48%, #ffffff 100%);
+  background-size: 220% 100%;
+  border: 1px solid var(--line);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to   { background-position: -100% 0; }
+}
+
+/* ─── Notice banner ──────────────────────────────────────────────────────── */
+
+.notice {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid #f2d08f;
+  border-radius: 6px;
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}

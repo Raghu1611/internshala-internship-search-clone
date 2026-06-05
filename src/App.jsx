@@ -1,163 +1,97 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Bell, SlidersHorizontal } from 'lucide-react';
+
 import ActiveFilters from './components/ActiveFilters.jsx';
 import EmptyState from './components/EmptyState.jsx';
 import FiltersPanel from './components/FiltersPanel.jsx';
 import InternshipCard from './components/InternshipCard.jsx';
 import SearchBar from './components/SearchBar.jsx';
 import TopNav from './components/TopNav.jsx';
-import { fallbackInternships } from './data/fallbackInternships.js';
-import { fetchInternships } from './services/internshipService.js';
 
-const emptyFilters = {
-  profile: '',
-  location: '',
-  duration: '',
-  stipend: 0,
-  partTime: false,
-};
+import { EMPTY_FILTERS, MAX_FILTER_SUGGESTIONS } from './data/constants.js';
+import { useInternships } from './hooks/useInternships.js';
+import { useFilteredInternships } from './hooks/useFilteredInternships.js';
+
+// ─── helpers ──────────────────────────────────────────────────────────────────
+
+/** Returns a sorted, de-duplicated array from a list of strings. */
+function unique(values) {
+  return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
+}
+
+// ─── App ──────────────────────────────────────────────────────────────────────
 
 export default function App() {
-  const [internships, setInternships] = useState([]);
-  const [filters, setFilters] = useState(emptyFilters);
+  const { internships, isLoading, notice } = useInternships();
+
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [keyword, setKeyword] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
-  const [notice, setNotice] = useState('');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-  useEffect(() => {
-    let isMounted = true;
-
-    async function loadInternships() {
-      try {
-        const liveInternships = await fetchInternships();
-
-        if (!isMounted) {
-          return;
-        }
-
-        if (liveInternships.length === 0) {
-          setInternships(fallbackInternships);
-          setNotice('Showing curated sample listings because the public API returned no usable records.');
-          return;
-        }
-
-        setInternships(liveInternships);
-        setNotice('');
-      } catch (error) {
-        if (!isMounted) {
-          return;
-        }
-
-        setInternships(fallbackInternships);
-        setNotice('Showing sample listings because the live API could not be reached from this browser.');
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    loadInternships();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
+  // Derive autocomplete suggestions from the loaded data
   const profileOptions = useMemo(
-    () => unique(internships.map((internship) => internship.profile || internship.title)).slice(0, 24),
+    () =>
+      unique(internships.map((i) => i.profile || i.title)).slice(
+        0,
+        MAX_FILTER_SUGGESTIONS,
+      ),
     [internships],
   );
 
   const locationOptions = useMemo(
     () =>
       unique(
-        internships.flatMap((internship) =>
-          internship.location
+        internships.flatMap((i) =>
+          i.location
             .split(',')
-            .map((location) => location.replace(/\(Hybrid\)/gi, '').trim())
+            .map((loc) => loc.replace(/\(Hybrid\)/gi, '').trim())
             .filter(Boolean),
         ),
-      ).slice(0, 24),
+      ).slice(0, MAX_FILTER_SUGGESTIONS),
     [internships],
   );
 
-  const filteredInternships = useMemo(() => {
-    const keywordText = keyword.trim().toLowerCase();
-    const profileText = filters.profile.trim().toLowerCase();
-    const locationText = filters.location.trim().toLowerCase();
-    const durationLimit = Number(filters.duration);
-    const stipendLimit = Number(filters.stipend);
+  // All filtering happens here in the frontend — no additional API requests
+  const filteredInternships = useFilteredInternships(internships, filters, keyword);
 
-    return internships.filter((internship) => {
-      const searchableText = [
-        internship.title,
-        internship.profile,
-        internship.company,
-        internship.location,
-        internship.description,
-        internship.skills.join(' '),
-      ]
-        .join(' ')
-        .toLowerCase();
-
-      const matchesKeyword = !keywordText || searchableText.includes(keywordText);
-      const matchesProfile =
-        !profileText ||
-        internship.profile.toLowerCase().includes(profileText) ||
-        internship.title.toLowerCase().includes(profileText);
-      const matchesLocation = !locationText || internship.location.toLowerCase().includes(locationText);
-      const matchesDuration = !durationLimit || internship.durationMonths === 0 || internship.durationMonths <= durationLimit;
-      const matchesStipend = internship.minStipend >= stipendLimit;
-      const matchesPartTime = !filters.partTime || internship.isPartTime;
-
-      return (
-        matchesKeyword &&
-        matchesProfile &&
-        matchesLocation &&
-        matchesDuration &&
-        matchesStipend &&
-        matchesPartTime
-      );
-    });
-  }, [filters, internships, keyword]);
-
-  const totalInternshipsLabel = isLoading
-    ? 'Loading internships'
-    : `${internships.length.toLocaleString('en-IN')} Total Internships`;
+  // ─── filter handlers ─────────────────────────────────────────────────────
 
   function updateFilter(key, value) {
-    setFilters((currentFilters) => ({
-      ...currentFilters,
-      [key]: value,
-    }));
-  }
-
-  function clearFilters() {
-    setFilters(emptyFilters);
-    setKeyword('');
+    setFilters((prev) => ({ ...prev, [key]: value }));
   }
 
   function removeFilter(key) {
-    const nextValue = key === 'stipend' ? 0 : key === 'partTime' ? false : '';
-    updateFilter(key, nextValue);
+    const resetValue = key === 'stipend' ? 0 : key === 'partTime' ? false : '';
+    updateFilter(key, resetValue);
   }
+
+  function clearFilters() {
+    setFilters(EMPTY_FILTERS);
+    setKeyword('');
+  }
+
+  // ─── render ──────────────────────────────────────────────────────────────
+
+  const totalLabel = isLoading
+    ? 'Loading internships…'
+    : `${internships.length.toLocaleString('en-IN')} Total Internships`;
 
   return (
     <div className="app">
       <TopNav />
 
       <main>
+        {/* ── Hero strip with title + keyword search ── */}
         <section className="search-strip">
           <div>
             <p className="breadcrumb">Home / Internships</p>
-            <h1>{totalInternshipsLabel}</h1>
-            <p>Latest internships in India with filters that work instantly on the loaded results.</p>
+            <h1>{totalLabel}</h1>
+            <p>Latest internships in India — filters apply instantly without any extra requests.</p>
           </div>
           <SearchBar value={keyword} onChange={setKeyword} />
         </section>
 
+        {/* ── Two-column layout: filters sidebar + results ── */}
         <div className="page-shell">
           <FiltersPanel
             filters={filters}
@@ -169,9 +103,15 @@ export default function App() {
             onClose={() => setIsFilterOpen(false)}
           />
 
-          <section className="results-panel">
+          <section className="results-panel" aria-label="Internship results">
+            {/* Toolbar: mobile filter button, heading, save-search button */}
             <div className="results-toolbar">
-              <button className="filter-toggle" type="button" onClick={() => setIsFilterOpen(true)}>
+              <button
+                className="filter-toggle"
+                type="button"
+                onClick={() => setIsFilterOpen(true)}
+                aria-label="Open filters"
+              >
                 <SlidersHorizontal aria-hidden="true" size={17} />
                 Filters
               </button>
@@ -180,10 +120,8 @@ export default function App() {
                 <h2>Latest Summer Internships</h2>
                 <p>
                   {isLoading
-                    ? 'Loading internships...'
-                    : `${filteredInternships.length.toLocaleString('en-IN')} of ${internships.length.toLocaleString(
-                        'en-IN',
-                      )} internships matched`}
+                    ? 'Loading internships…'
+                    : `${filteredInternships.length.toLocaleString('en-IN')} of ${internships.length.toLocaleString('en-IN')} internships matched`}
                 </p>
               </div>
 
@@ -193,8 +131,10 @@ export default function App() {
               </button>
             </div>
 
-            {notice ? <div className="notice">{notice}</div> : null}
+            {/* API notice (shown when falling back to sample data) */}
+            {notice && <div className="notice">{notice}</div>}
 
+            {/* Active filter chips */}
             <ActiveFilters
               filters={filters}
               keyword={keyword}
@@ -203,6 +143,7 @@ export default function App() {
               onClearAll={clearFilters}
             />
 
+            {/* Results: skeleton → cards → empty state */}
             {isLoading ? (
               <div className="skeleton-stack" aria-label="Loading internships">
                 <span />
@@ -212,7 +153,7 @@ export default function App() {
             ) : filteredInternships.length > 0 ? (
               <div className="internship-list">
                 {filteredInternships.map((internship) => (
-                  <InternshipCard internship={internship} key={internship.id} />
+                  <InternshipCard key={internship.id} internship={internship} />
                 ))}
               </div>
             ) : (
@@ -223,8 +164,4 @@ export default function App() {
       </main>
     </div>
   );
-}
-
-function unique(values) {
-  return [...new Set(values.filter(Boolean))].sort((first, second) => first.localeCompare(second));
 }

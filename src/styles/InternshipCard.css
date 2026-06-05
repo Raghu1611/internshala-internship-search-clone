@@ -1,0 +1,196 @@
+/* ─── InternshipCard ─────────────────────────────────────────────────────── */
+
+.internship-list {
+  display: grid;
+  gap: 16px;
+}
+
+.internship-card {
+  padding: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 22px rgba(31, 41, 51, 0.05);
+  transition: box-shadow 160ms ease;
+}
+
+.internship-card:hover {
+  box-shadow: 0 16px 36px rgba(31, 41, 51, 0.1);
+}
+
+/* ─── Top line (badge + bookmark) ────────────────────────────────────────── */
+
+.card-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hiring-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+/* ─── Card body ──────────────────────────────────────────────────────────── */
+
+.card-main {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.company-logo {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f3fbff;
+  color: var(--brand-strong);
+  font-weight: 850;
+}
+
+.company-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.card-content {
+  min-width: 0;
+}
+
+.card-content h3 {
+  margin: 0 0 5px;
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+
+.company-name {
+  margin: 0 0 16px;
+  color: #536171;
+  font-weight: 650;
+}
+
+/* ─── Meta grid (location / stipend / duration / posted) ─────────────────── */
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+  margin-bottom: 14px;
+}
+
+.meta-grid span {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  color: #344253;
+  line-height: 1.35;
+}
+
+.meta-grid svg {
+  flex: 0 0 auto;
+  color: #6c7988;
+  margin-top: 1px;
+}
+
+/* ─── Description ────────────────────────────────────────────────────────── */
+
+.description {
+  display: -webkit-box;
+  margin: 0 0 14px;
+  overflow: hidden;
+  color: #405062;
+  line-height: 1.58;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* ─── Skills row ─────────────────────────────────────────────────────────── */
+
+.skills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skills-row span {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #f0f3f6;
+  color: #455466;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* ─── Card footer (badges + apply link) ──────────────────────────────────── */
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.badges-row span {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--warning-soft);
+  color: #765100;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.card-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--brand-strong);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ─── Responsive ─────────────────────────────────────────────────────────── */
+
+@media (max-width: 720px) {
+  .card-main {
+    grid-template-columns: 1fr;
+  }
+
+  .company-logo {
+    width: 48px;
+    height: 48px;
+  }
+
+  .meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

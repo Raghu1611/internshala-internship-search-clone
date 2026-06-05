@@ -1,8 +1,6 @@
 import { BriefcaseBusiness, Clock3, IndianRupee, MapPin, RotateCcw, SlidersHorizontal, X } from 'lucide-react';
 import React from 'react';
-
-const stipendMarks = [0, 2000, 4000, 6000, 8000, 10000];
-const durationOptions = [1, 2, 3, 4, 6, 12, 24, 36];
+import { DURATION_OPTIONS, STIPEND_MARKS } from '../data/constants.js';
 
 export default function FiltersPanel({
   filters,
@@ -83,7 +81,7 @@ export default function FiltersPanel({
             onChange={(event) => onFilterChange('duration', event.target.value)}
           >
             <option value="">Any duration</option>
-            {durationOptions.map((months) => (
+            {DURATION_OPTIONS.map((months) => (
               <option value={months} key={months}>
                 Up to {months} {months === 1 ? 'month' : 'months'}
               </option>
@@ -107,7 +105,7 @@ export default function FiltersPanel({
             onChange={(event) => onFilterChange('stipend', Number(event.target.value))}
           />
           <div className="range-marks" aria-hidden="true">
-            {stipendMarks.map((mark) => (
+            {STIPEND_MARKS.map((mark) => (
               <span key={mark}>{mark === 0 ? '0' : `${mark / 1000}K`}</span>
             ))}
           </div>
