@@ -387,6 +387,59 @@ a {
   line-height: 1.5;
 }
 
+.active-filters {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.active-filters-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #344253;
+  font-size: 0.9rem;
+}
+
+.active-filters-label button {
+  border: 0;
+  background: transparent;
+  color: var(--brand-strong);
+  font-weight: 800;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  min-height: 32px;
+  border: 1px solid #bee7fb;
+  border-radius: 999px;
+  background: #f1fbff;
+  color: #1f5f78;
+  padding: 0 10px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-align: left;
+}
+
+.filter-chip span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .internship-list {
   display: grid;
   gap: 16px;

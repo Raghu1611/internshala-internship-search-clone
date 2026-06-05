@@ -1,4 +1,5 @@
 import { Search, X } from 'lucide-react';
+import React from 'react';
 
 export default function SearchBar({ value, onChange }) {
   return (

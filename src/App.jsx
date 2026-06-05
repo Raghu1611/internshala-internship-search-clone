@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Bell, SlidersHorizontal } from 'lucide-react';
+import ActiveFilters from './components/ActiveFilters.jsx';
 import EmptyState from './components/EmptyState.jsx';
 import FiltersPanel from './components/FiltersPanel.jsx';
 import InternshipCard from './components/InternshipCard.jsx';
@@ -122,6 +123,10 @@ export default function App() {
     });
   }, [filters, internships, keyword]);
 
+  const totalInternshipsLabel = isLoading
+    ? 'Loading internships'
+    : `${internships.length.toLocaleString('en-IN')} Total Internships`;
+
   function updateFilter(key, value) {
     setFilters((currentFilters) => ({
       ...currentFilters,
@@ -134,6 +139,11 @@ export default function App() {
     setKeyword('');
   }
 
+  function removeFilter(key) {
+    const nextValue = key === 'stipend' ? 0 : key === 'partTime' ? false : '';
+    updateFilter(key, nextValue);
+  }
+
   return (
     <div className="app">
       <TopNav />
@@ -142,7 +152,7 @@ export default function App() {
         <section className="search-strip">
           <div>
             <p className="breadcrumb">Home / Internships</p>
-            <h1>{internships.length || 'Fresh'} Total Internships</h1>
+            <h1>{totalInternshipsLabel}</h1>
             <p>Latest internships in India with filters that work instantly on the loaded results.</p>
           </div>
           <SearchBar value={keyword} onChange={setKeyword} />
@@ -171,7 +181,9 @@ export default function App() {
                 <p>
                   {isLoading
                     ? 'Loading internships...'
-                    : `${filteredInternships.length} of ${internships.length} internships matched`}
+                    : `${filteredInternships.length.toLocaleString('en-IN')} of ${internships.length.toLocaleString(
+                        'en-IN',
+                      )} internships matched`}
                 </p>
               </div>
 
@@ -182,6 +194,14 @@ export default function App() {
             </div>
 
             {notice ? <div className="notice">{notice}</div> : null}
+
+            <ActiveFilters
+              filters={filters}
+              keyword={keyword}
+              onRemove={removeFilter}
+              onClearKeyword={() => setKeyword('')}
+              onClearAll={clearFilters}
+            />
 
             {isLoading ? (
               <div className="skeleton-stack" aria-label="Loading internships">

@@ -1,4 +1,5 @@
 import { BriefcaseBusiness, Clock3, IndianRupee, MapPin, RotateCcw, SlidersHorizontal, X } from 'lucide-react';
+import React from 'react';
 
 const stipendMarks = [0, 2000, 4000, 6000, 8000, 10000];
 const durationOptions = [1, 2, 3, 4, 6, 12, 24, 36];
@@ -95,7 +96,7 @@ export default function FiltersPanel({
             <IndianRupee aria-hidden="true" size={16} />
             Desired minimum monthly stipend
           </label>
-          <div className="range-value">₹ {Number(filters.stipend).toLocaleString('en-IN')}</div>
+          <div className="range-value">Rs. {Number(filters.stipend).toLocaleString('en-IN')}</div>
           <input
             id="stipend-filter"
             type="range"

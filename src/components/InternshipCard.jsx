@@ -1,4 +1,5 @@
 import { BadgeCheck, Bookmark, BriefcaseBusiness, ChevronRight, Clock3, IndianRupee, MapPin } from 'lucide-react';
+import React from 'react';
 
 export default function InternshipCard({ internship }) {
   return (

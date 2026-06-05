@@ -1,12 +1,34 @@
-const API_URL = 'https://internshala.com/hiring/search';
+const PROXY_API_URL = '/api/internships';
+const INTERNSHALA_API_URL = 'https://internshala.com/hiring/search';
+const API_TIMEOUT_MS = 8000;
 
 export async function fetchInternships() {
-  const response = await fetch(API_URL, {
-    method: 'GET',
-    headers: {
-      Accept: 'application/json, text/plain, */*',
-    },
-  });
+  const proxiedInternships = await fetchFromUrl(PROXY_API_URL).catch(() => []);
+
+  if (proxiedInternships.length > 0) {
+    return proxiedInternships;
+  }
+
+  return fetchFromUrl(INTERNSHALA_API_URL);
+}
+
+async function fetchFromUrl(url) {
+  const controller = new AbortController();
+  const timeoutId = globalThis.setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+
+  let response;
+
+  try {
+    response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json, text/plain, */*',
+      },
+      signal: controller.signal,
+    });
+  } finally {
+    globalThis.clearTimeout(timeoutId);
+  }
 
   if (!response.ok) {
     throw new Error(`Internshala API responded with ${response.status}`);
