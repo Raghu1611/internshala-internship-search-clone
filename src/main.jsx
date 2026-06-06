@@ -6,6 +6,7 @@ import App from './App.jsx';
 import './styles/global.css';
 import './styles/TopNav.css';
 import './styles/SearchBar.css';
+import './styles/FilterDropdown.css';
 import './styles/FiltersPanel.css';
 import './styles/InternshipCard.css';
 import './styles/ActiveFilters.css';

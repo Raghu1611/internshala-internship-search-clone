@@ -1,6 +1,7 @@
 import { BriefcaseBusiness, Clock3, IndianRupee, MapPin, RotateCcw, SlidersHorizontal, X } from 'lucide-react';
 import React from 'react';
 import { DURATION_OPTIONS, STIPEND_MARKS } from '../data/constants.js';
+import FilterDropdown from './FilterDropdown.jsx';
 
 export default function FiltersPanel({
   filters,
@@ -37,18 +38,13 @@ export default function FiltersPanel({
             <BriefcaseBusiness aria-hidden="true" size={16} />
             Profile
           </label>
-          <input
+          <FilterDropdown
             id="profile-filter"
-            list="profile-options"
             placeholder="e.g. Web Development"
             value={filters.profile}
-            onChange={(event) => onFilterChange('profile', event.target.value)}
+            onChange={(val) => onFilterChange('profile', val)}
+            options={profileOptions}
           />
-          <datalist id="profile-options">
-            {profileOptions.map((profile) => (
-              <option value={profile} key={profile} />
-            ))}
-          </datalist>
         </div>
 
         <div className="filter-group">
@@ -56,18 +52,13 @@ export default function FiltersPanel({
             <MapPin aria-hidden="true" size={16} />
             Location
           </label>
-          <input
+          <FilterDropdown
             id="location-filter"
-            list="location-options"
             placeholder="e.g. Bangalore"
             value={filters.location}
-            onChange={(event) => onFilterChange('location', event.target.value)}
+            onChange={(val) => onFilterChange('location', val)}
+            options={locationOptions}
           />
-          <datalist id="location-options">
-            {locationOptions.map((location) => (
-              <option value={location} key={location} />
-            ))}
-          </datalist>
         </div>
 
         <div className="filter-group">
