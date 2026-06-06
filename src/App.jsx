@@ -22,7 +22,7 @@ function unique(values) {
 // ─── App ──────────────────────────────────────────────────────────────────────
 
 export default function App() {
-  const { internships, isLoading, notice } = useInternships();
+  const { internships, isLoading } = useInternships();
 
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [keyword, setKeyword] = useState('');
@@ -130,9 +130,6 @@ export default function App() {
                 Save this search
               </button>
             </div>
-
-            {/* API notice (shown when falling back to sample data) */}
-            {notice && <div className="notice">{notice}</div>}
 
             {/* Active filter chips */}
             <ActiveFilters
